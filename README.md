@@ -5,7 +5,6 @@
 Digitribe 93a1 as a VST3 instrument for Windows 10 or later and Linux.
 Linux: copy it to `~/.vst3/`.
 
-![The panel](img/panel.png)
 
 ## Install
 1. Get `Digitribe.vst3` for your system (Windows paths below).
@@ -18,7 +17,7 @@ MIDI track.
 
 
 ## Start
-![Boot menu](img/bootmenu.png)
+
 
 A new instance shows the boot menu. Turn any of the four large dials to pick,
 press **PLAY**. Only `1 DIGITRIBE` opens; the others say `NOT YET`. A saved DAW
