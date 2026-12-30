@@ -1,0 +1,2 @@
+# keep the firmware copy byte for byte on Windows
+firmware/** -text

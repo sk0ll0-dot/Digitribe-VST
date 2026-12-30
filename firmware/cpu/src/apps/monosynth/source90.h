@@ -1,0 +1,3 @@
+#define PULSE90 1
+#define KIT_OFFSET90 40960u
+#define KIT_HEADER90 2947500747u

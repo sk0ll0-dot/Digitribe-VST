@@ -1,0 +1,2 @@
+// Resource 2 of type 24 = the manifest Windows reads when it loads a DLL.
+2 24 "windows.manifest"
