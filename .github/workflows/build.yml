@@ -20,8 +20,34 @@ jobs:
           libfontconfig1-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.args }}
       - run: cmake --build build --config Release --target Digitribe_VST3
+      # Mac: prove the plugin loads and plays before anyone gets it.
+      - if: runner.os == 'macOS'
+        name: sign, test and package
+        run: |
+          P=build/Digitribe_artefacts/Release/VST3/Digitribe.vst3
+          codesign --force --deep -s - "$P"
+          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate "$P"
+          cmake --build build --config Release --target test_processor test_editor
+          ctest --test-dir build --output-on-failure -R 'test_processor|test_editor'
+          ditto -c -k --keepParent "$P" Digitribe-mac.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Digitribe-${{ matrix.name }}
-          path: build/Digitribe_artefacts/Release/VST3/
+          path: ${{ runner.os == 'macOS' && 'Digitribe-mac.zip' || 'build/Digitribe_artefacts/Release/VST3/' }}
           if-no-files-found: error
+  # Attach the tested Mac build to the release people download from.
+  release:
+    needs: plugin
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Digitribe-mac
+      - run: gh release upload v1.0 Digitribe-mac.zip --clobber -R ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
